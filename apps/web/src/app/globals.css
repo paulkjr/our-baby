@@ -1,0 +1,448 @@
+@import "tailwindcss";
+
+/* Our Baby — woodland design tokens (docs/PROJECT_PLAN.md §6).
+   Raw values live in CSS variables so the Night theme can swap them;
+   Tailwind utilities read them through @theme inline. */
+
+@custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f0e4;
+  --surface: #fbf8f1;
+  --sunk: #ede5d3;
+  --raised: #fffdf8;
+  --line: #ded2bc;
+  --divider: #b8b9a9;
+  --ink: #2a3326;
+  --muted: #5c6b52;
+  --warm: #75583f;
+  --primary: #40583a;
+  --primary-hover: #34492f;
+  --on-primary: #fbf8f1;
+  --secondary: #849579;
+  --accent: #687451;
+  --success: #4f7a47;
+  --warning: #b07a2a;
+  --danger: #9c3f35;
+  --danger-tint: #f4e2dd;
+
+  --feed: #b07a2a;
+  --feed-tint: #f3e6cc;
+  --sleep: #5e6e85;
+  --sleep-tint: #e3e7ec;
+  --diaper: #687451;
+  --diaper-tint: #e6e9da;
+  --care: #40583a;
+  --care-tint: #e3e9dd;
+  /* Measurement pickers only (ruler, big value, Save): terracotta on warm cream. */
+  --measure: #a0532d;
+  --measure-hover: #8b4626;
+  --on-measure: #fbf8f1;
+  --measure-tint: #f4e1d2;
+  --measure-bg: #f8f1e6;
+
+  /* Calendar (Okie calendar port). --today is the calendar's own red: today's circle,
+     its strip dot, the agenda date and the now-line. Contrast-checked: 5.2:1 on --bg,
+     text on it 5.6:1. Dot colours pass the dataviz validator (all pairs, light). */
+  --today: #b8342a;
+  --on-today: #fbf8f1;
+  --cal-plan: #cf6fa6;
+  --cal-sleep: #2a5aa8;
+  --cal-feed: #b07a2a;
+  --cal-diaper: #00785a;
+
+  /* Chart series (validated: lightness band, chroma, CVD separation, contrast). */
+  --chart-night: #3a68b0;
+  --chart-nap: #6e9a57;
+  --chart-wet: #3a68b0;
+  --chart-dirty: #b0652c;
+  --chart-feed: #b07a2a;
+  --chart-grid: #e6dccb;
+
+  --sh-card: 0 1px 2px rgb(64 88 58 / 0.06), 0 4px 14px rgb(64 88 58 / 0.08);
+  --sh-raised: 0 8px 28px rgb(64 88 58 / 0.14);
+  --scrim: rgb(28 36 26 / 0.36);
+
+  /* Illustration palette */
+  --scene-sky-top: #f6ecd6;
+  --scene-sky-bottom: #eadfc6;
+  --scene-orb: #e7b862;
+  --scene-orb-glow: #f2d9a4;
+  --scene-far: #c9cdb3;
+  --scene-mid: #9fae8f;
+  --scene-near: #6f8562;
+  --scene-pine: #4c6444;
+  --scene-pine-dark: #3d5337;
+  --scene-ground: #5a7150;
+  --scene-dino: #2f4229;
+  --scene-star: transparent;
+  --dino-body: #7e9a6c;
+  --dino-belly: #e9dfc4;
+  --dino-spot: #5f7a51;
+  --dino-cheek: #e2a98a;
+  --dino-eye: #2a3326;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #141a13;
+  --surface: #1e261c;
+  --sunk: #182016;
+  --raised: #242d21;
+  --line: #2e3a2b;
+  --divider: #46523f;
+  --ink: #e8e1d0;
+  --muted: #a9a68f;
+  --warm: #cfae8c;
+  --primary: #9db08f;
+  --primary-hover: #b3c4a6;
+  --on-primary: #141a13;
+  --secondary: #6f7f66;
+  --accent: #a9b78f;
+  --success: #8db57f;
+  --warning: #d9a85a;
+  --danger: #e0907f;
+  --danger-tint: #3a231e;
+
+  --feed: #d9a85a;
+  --feed-tint: #2f2918;
+  --sleep: #9aaac2;
+  --sleep-tint: #20262f;
+  --diaper: #a9b78f;
+  --diaper-tint: #252b1f;
+  --care: #9db08f;
+  --care-tint: #222b1f;
+  --measure: #d99266;
+  --measure-hover: #e6a57c;
+  --on-measure: #141a13;
+  --measure-tint: #3b2a20;
+  --measure-bg: #1b2119;
+
+  --today: #f07a6c;
+  --on-today: #141a13;
+  --cal-plan: #d878b0;
+  --cal-sleep: #6c93db;
+  --cal-feed: #c4913f;
+  --cal-diaper: #20946f;
+
+  --chart-night: #6c93db;
+  --chart-nap: #79a866;
+  --chart-wet: #6c93db;
+  --chart-dirty: #c98552;
+  --chart-feed: #d9a85a;
+  --chart-grid: #2b3628;
+
+  --sh-card: none;
+  --sh-raised: none;
+  --scrim: rgb(0 0 0 / 0.55);
+
+  --scene-sky-top: #1b2433;
+  --scene-sky-bottom: #233040;
+  --scene-orb: #ece3c8;
+  --scene-orb-glow: #46536a;
+  --scene-far: #2c3a3f;
+  --scene-mid: #24322b;
+  --scene-near: #1d2a1f;
+  --scene-pine: #18231a;
+  --scene-pine-dark: #121b14;
+  --scene-ground: #172117;
+  --scene-dino: #0f1710;
+  --scene-star: #e8e1d0;
+  --dino-body: #7e9a6c;
+  --dino-belly: #d9cfb3;
+  --dino-spot: #5f7a51;
+  --dino-cheek: #c98f74;
+  --dino-eye: #141a13;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-divider: var(--divider);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-warm: var(--warm);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-feed: var(--feed);
+  --color-feed-tint: var(--feed-tint);
+  --color-sleep: var(--sleep);
+  --color-sleep-tint: var(--sleep-tint);
+  --color-diaper: var(--diaper);
+  --color-diaper-tint: var(--diaper-tint);
+  --color-care: var(--care);
+  --color-care-tint: var(--care-tint);
+  --color-measure: var(--measure);
+  --color-measure-hover: var(--measure-hover);
+  --color-on-measure: var(--on-measure);
+  --color-measure-tint: var(--measure-tint);
+  --color-measure-bg: var(--measure-bg);
+  --color-today: var(--today);
+  --color-on-today: var(--on-today);
+  --color-chart-grid: var(--chart-grid);
+
+  --shadow-card: var(--sh-card);
+  --shadow-raised: var(--sh-raised);
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@theme {
+  --radius-chip: 10px;
+  --radius-btn: 16px;
+  --radius-card: 22px;
+  --radius-sheet: 28px;
+
+  --text-display-xl: 44px;
+  --text-display-xl--line-height: 48px;
+  --text-display: 32px;
+  --text-display--line-height: 38px;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --text-headline: 17px;
+  --text-headline--line-height: 24px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-callout: 15px;
+  --text-callout--line-height: 22px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 400ms var(--ease-soft), color 400ms var(--ease-soft);
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--care-tint);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 50, "WONK" 0;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .press {
+    transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft),
+      box-shadow 220ms var(--ease-soft), color 150ms var(--ease-soft);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Bottom sheet built on the native <dialog> (focus trap, Esc, inert page for free). */
+  .sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 520px;
+    max-height: min(92dvh, 880px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--sh-raised);
+    overflow: hidden;
+    transform: translateY(0);
+    opacity: 1;
+    transition: transform 400ms var(--ease-soft), opacity 220ms var(--ease-soft), overlay 400ms allow-discrete,
+      display 400ms allow-discrete;
+  }
+  /* The sheet itself takes focus on open (see Sheet.tsx); it never needs a ring. */
+  .sheet:focus {
+    outline: none;
+  }
+  .sheet:not([open]) {
+    transform: translateY(100%);
+    opacity: 1;
+  }
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+  .sheet::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(2px);
+    transition: background-color 400ms var(--ease-soft), overlay 400ms allow-discrete, display 400ms allow-discrete;
+  }
+  .sheet:not([open])::backdrop {
+    background: transparent;
+  }
+  @starting-style {
+    .sheet[open]::backdrop {
+      background: transparent;
+    }
+  }
+  [data-theme="night"] .sheet {
+    border: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  /* Full-height measurement picker sheet. */
+  .sheet.sheet-measure {
+    height: min(92dvh, 760px);
+    background: var(--measure-bg);
+  }
+  @media (min-width: 768px) {
+    .sheet {
+      inset: 0;
+      margin: auto;
+      max-height: min(86dvh, 820px);
+      border-radius: var(--radius-sheet);
+    }
+    .sheet:not([open]) {
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+    }
+    @starting-style {
+      .sheet[open] {
+        transform: translateY(16px) scale(0.98);
+        opacity: 0;
+      }
+    }
+    [data-theme="night"] .sheet {
+      border-bottom: 1px solid var(--line);
+    }
+    /* Opt-in (calendar entries): grows from the tapped row, 260 ms, like the Okie overlay. */
+    .sheet.sheet-grow {
+      transition-duration: 260ms;
+      transition-timing-function: var(--ease-soft);
+    }
+    .sheet.sheet-grow:not([open]) {
+      transform: scale(0.96);
+      opacity: 0;
+      transition-duration: 160ms;
+    }
+    @starting-style {
+      .sheet.sheet-grow[open] {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+    }
+  }
+
+  .toast-enter {
+    animation: toast-in 320ms var(--ease-soft);
+  }
+  .fade-in {
+    animation: fade-in 220ms var(--ease-soft);
+  }
+  .rise-in {
+    animation: rise-in 400ms var(--ease-soft) both;
+  }
+  .pulse-dot {
+    animation: pulse-dot 2s var(--ease-soft) infinite;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--sunk) 0%, var(--surface) 50%, var(--sunk) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  .sheet,
+  .sheet::backdrop {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

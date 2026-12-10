@@ -1,0 +1,10 @@
+# Only the source goes into the image build: no local data, secrets or build leftovers.
+node_modules
+.next
+.data
+.env*
+*.db
+*.db-*
+.ha-token-rejected.json
+Dockerfile
+.dockerignore

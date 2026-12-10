@@ -1,0 +1,4 @@
+/* The login page paints the sky of the app's forest scene; the hills sit at the bottom. */
+.login-page {
+  background: linear-gradient(180deg, var(--scene-sky-top) 0%, var(--scene-sky-bottom) 70%);
+}

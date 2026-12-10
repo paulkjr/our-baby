@@ -1,0 +1,53 @@
+# Our Baby with Docker Compose. Run from this folder:
+#   cp env.example .env   (then fill it in)
+#   docker compose up -d --build
+#
+# - app:    the Our Baby web app on port 3000
+# - backup: a copy of the database every night, the newest 30 kept in ./data/backups
+#
+# For Face ID / fingerprint sign-in and for opening it away from home, put it behind
+# HTTPS (your own reverse proxy, or the small nginx example in nginx.conf).
+
+name: our-baby
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: ../apps/web
+    image: our-baby:local
+    restart: unless-stopped
+    user: "${OUR_BABY_UID:-1000}:${OUR_BABY_GID:-1000}"
+    environment:
+      TZ: ${TZ:-UTC}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is missing from .env}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      OUR_BABY_NAME: ${OUR_BABY_NAME:-Mila}
+      HA_URL: ${HA_URL:-}
+      HA_TOKEN: ${HA_TOKEN:-}
+    ports:
+      - "${OUR_BABY_PORT:-3000}:3000"
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    logging: *logs
+
+  backup:
+    image: our-baby:local
+    restart: unless-stopped
+    depends_on: [app]
+    user: "${OUR_BABY_UID:-1000}:${OUR_BABY_GID:-1000}"
+    command: ["node", "backup.mjs"]
+    healthcheck:
+      disable: true
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data:/data
+    mem_limit: 128m
+    logging: *logs

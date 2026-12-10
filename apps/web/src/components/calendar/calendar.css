@@ -1,0 +1,626 @@
+/*
+ * The Okie calendar's own CSS, ported 1:1 from the Okie Motor card
+ * (okie-motor/src/okie-apps.js A:503-543, okie-detail.js .dt-bar/.dt-tab, okie-ui.js tokens).
+ * Sizes, weights, spacing and motion are the card's. Only the colours are tokens:
+ * night uses the card's exact values; light maps them onto Our Baby's palette.
+ * Everything is scoped to .okcal so the short class names can't leak.
+ */
+
+.okcal {
+  /* light: the card's white-on-glass values mapped to ink-on-cream */
+  --oc-text: var(--ink);
+  --oc-dim: var(--muted);
+  --oc-line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --oc-sel: color-mix(in srgb, var(--ink) 11%, transparent);
+  --oc-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --oc-red: var(--today);
+  --oc-on-red: var(--on-today);
+  --oc-now: var(--today);
+  --oc-today-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--today);
+  --oc-panel: var(--surface);
+  --oc-panel-shadow: var(--sh-card), 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
+  --oc-sheet: color-mix(in srgb, var(--sunk) 88%, transparent);
+  --oc-sheet-open: color-mix(in srgb, var(--sunk) 97%, transparent);
+  --oc-sheet-edge: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --oc-grab: color-mix(in srgb, var(--ink) 26%, transparent);
+  --oc-agenda: color-mix(in srgb, var(--ink) 4%, transparent);
+  --oc-ym: color-mix(in srgb, var(--ink) 5%, transparent);
+  --oc-bar: color-mix(in srgb, var(--ink) 7%, transparent);
+  --oc-tab-on: var(--ink);
+  --oc-tab-on-ink: var(--surface);
+  --oc-block-base: var(--surface);
+  --oc-block-mix: 20%;
+  --oc-chip-mix: 22%;
+  --oc-pill-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+  /* the card's polish layer runs every short ease as this curve */
+  --oc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: flex;
+  flex-direction: column;
+  /* the calendar is a window that fills the screen; only its body scrolls (page padding: see AppShell) */
+  height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 75px - env(safe-area-inset-bottom));
+  min-height: 460px;
+}
+@media (min-width: 1024px) {
+  .okcal {
+    height: calc(100dvh - 64px);
+  }
+}
+
+[data-theme="night"] .okcal {
+  /* night: the card's own values (okie-ui.js UI:222-258 and the calendar CSS) */
+  --oc-text: rgba(255, 255, 255, 0.95);
+  --oc-dim: rgba(255, 255, 255, 0.7);
+  --oc-line: rgba(255, 255, 255, 0.1);
+  --oc-sel: rgba(255, 255, 255, 0.22);
+  --oc-hover: rgba(255, 255, 255, 0.08);
+  --oc-red: #ff453a;
+  --oc-on-red: #fff;
+  --oc-now: #ef4d3a;
+  --oc-today-ring: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  --oc-panel: radial-gradient(circle at 50% 0%, hsla(0, 0%, 100%, 0.08), hsla(0, 0%, 100%, 0.03) 70%), var(--surface);
+  --oc-panel-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --oc-sheet: rgba(24, 21, 19, 0.82);
+  --oc-sheet-open: rgba(24, 21, 19, 0.93);
+  --oc-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --oc-grab: rgba(255, 255, 255, 0.4);
+  --oc-agenda: rgba(20, 18, 16, 0.38);
+  --oc-ym: rgba(255, 255, 255, 0.06);
+  --oc-bar: rgba(255, 255, 255, 0.1);
+  --oc-tab-on: #fff;
+  --oc-tab-on-ink: #1d1b19;
+  --oc-block-base: #222;
+  --oc-block-mix: 55%;
+  --oc-chip-mix: 32%;
+  --oc-pill-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- the window (Okie .dt-main): strip, body host, tab pill; system font like the card */
+.okcal .cal-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 -12px;
+  padding: 14px 14px 10px;
+  border-radius: 35px;
+  background: var(--oc-panel);
+  box-shadow: var(--oc-panel-shadow);
+  color: var(--oc-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 641px) {
+  .okcal .cal-frame {
+    margin: 0;
+    padding: 18px 20px 12px;
+  }
+}
+/* ---- header strip (A:504-508) */
+.okcal .cal-nav {
+  margin: 0 0 10px;
+  min-width: 0;
+  flex: none;
+}
+.okcal .cal-strip {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  --ml: 0px;
+  padding: 6px 36px 12px 2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 70%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 70%, transparent 100%);
+}
+.okcal .cal-strip::-webkit-scrollbar {
+  display: none;
+}
+.okcal .cs {
+  position: relative;
+  flex: none;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--oc-dim);
+  opacity: 0.6;
+  transition: opacity 0.15s var(--oc-ease), color 0.15s var(--oc-ease);
+}
+.okcal .cs.on {
+  opacity: 1;
+  color: var(--oc-text);
+  font-size: 19px;
+  letter-spacing: 0.12em;
+}
+.okcal .cs.on span {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--oc-dim);
+}
+.okcal .cs.today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--oc-red);
+}
+
+/* ---- body host: the view scrolls inside it; the month sheet sits over its bottom */
+.okcal .cal-host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.okcal .cal-body {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 4px 8px 24px;
+}
+.okcal .cal-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- month grid (A:512-516) */
+.okcal .mg {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px 0;
+}
+.okcal .mgh {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--oc-dim);
+  text-align: center;
+  padding: 4px 0 8px;
+  text-transform: uppercase;
+}
+.okcal .mgc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0;
+  min-height: 46px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.okcal .mgc.out {
+  opacity: 0.35;
+}
+.okcal .mgd {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background 0.18s var(--oc-ease);
+}
+.okcal .mgc.sel .mgd {
+  background: var(--oc-sel);
+}
+.okcal .mgc.today .mgd {
+  background: var(--oc-red);
+  color: var(--oc-on-red);
+  font-weight: 700;
+}
+.okcal .mgc.today.sel .mgd {
+  box-shadow: var(--oc-today-ring);
+}
+.okcal .mgdots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.okcal .mgdots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ec);
+}
+.okcal .mg.roomy .mgc {
+  min-height: 64px;
+  padding-top: 6px;
+}
+.okcal .mg.roomy .mgd {
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+}
+.okcal .mg.roomy .mgdots i {
+  width: 7px;
+  height: 7px;
+}
+.okcal .mg.roomy .mgdots {
+  height: 7px;
+  gap: 4px;
+}
+
+/* ---- month sheet (A:509-511) */
+.okcal .cal-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: var(--oc-sheet);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--oc-sheet-edge);
+  transition: height 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+}
+.okcal .cal-sheet.drag {
+  transition: none;
+}
+.okcal .cal-sheet.open {
+  background: var(--oc-sheet-open);
+}
+.okcal .cal-grab {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 12px 0 10px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.okcal .cal-grab i {
+  display: block;
+  width: 46px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--oc-grab);
+}
+.okcal .cal-sheet-list {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 14px 14px;
+  scrollbar-width: none;
+}
+.okcal .cal-sheet-list::-webkit-scrollbar {
+  display: none;
+}
+.okcal .cal-sheet:not(.open) .cal-sheet-list {
+  overflow: hidden;
+}
+
+/* ---- day lists: month sheet and week (A:517-523) */
+.okcal .cal-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px 12px;
+  border-radius: 24px;
+  background: var(--oc-agenda);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.okcal .ag-day {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--oc-line);
+}
+.okcal .ag-day:first-of-type {
+  border-top: 0;
+}
+.okcal .ag-dl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--oc-dim);
+  padding-top: 4px;
+}
+.okcal .ag-dl b {
+  font-size: 20px;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--oc-text);
+  font-weight: 600;
+}
+.okcal .ag-day.today .ag-dl b {
+  color: var(--oc-red);
+}
+.okcal .ag-day.past {
+  opacity: 0.5;
+}
+.okcal .ag-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.okcal .ag-none {
+  padding: 8px 4px;
+  font-size: 14px;
+  color: var(--oc-dim);
+}
+.okcal .ag-ev {
+  display: grid;
+  grid-template-columns: 8px 62px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  border-radius: 14px;
+  transition: background 0.15s var(--oc-ease);
+}
+.okcal .ag-ev:active {
+  background: var(--oc-hover);
+}
+.okcal .ag-ev i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ec);
+  margin-top: 6px;
+}
+.okcal .ag-t {
+  font-size: 12px;
+  color: var(--oc-dim);
+  padding-top: 3px;
+  white-space: nowrap;
+}
+.okcal .ag-m {
+  min-width: 0;
+}
+.okcal .ag-m b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.okcal .ag-m small {
+  display: block;
+  font-size: 12px;
+  color: var(--oc-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- day view (A:252-257, A:528, A:532-535) */
+.okcal .dg {
+  position: relative;
+  margin-top: 8px;
+}
+.okcal .dgl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--oc-line);
+  font-size: 11px;
+  color: var(--oc-dim);
+}
+.okcal .dgl span {
+  position: absolute;
+  top: 2px;
+  left: 0;
+}
+.okcal .dge {
+  position: absolute;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ec) var(--oc-block-mix), var(--oc-block-base));
+  border-left: 4px solid var(--ec);
+  font-size: 12px;
+  text-align: left;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.okcal .dge b {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.okcal .dge span {
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.okcal .dgnow {
+  position: absolute;
+  left: 44px;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--oc-now);
+  pointer-events: none;
+}
+.okcal .dgpill {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--oc-now);
+  color: var(--oc-on-red);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: var(--oc-pill-shadow);
+}
+.okcal .dgpill.drag {
+  cursor: grabbing;
+  transform: translateY(-50%) scale(1.08);
+}
+.okcal .ev {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ec) var(--oc-chip-mix), transparent);
+  font-size: 12px;
+  text-align: left;
+}
+.okcal .ev i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ec);
+  flex: none;
+  margin-top: 4px;
+}
+.okcal .evx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.okcal .ev small {
+  font-size: 11px;
+  opacity: 0.78;
+}
+.okcal .ev b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.okcal .ev + .ev {
+  margin-top: 4px;
+}
+.okcal .note-l {
+  padding: 20px;
+  text-align: center;
+  color: var(--oc-dim);
+  font-size: 14px;
+}
+
+/* ---- year view (A:536) */
+.okcal .yr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.okcal .ym {
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--oc-ym);
+  cursor: pointer;
+  text-align: left;
+}
+.okcal .ymt {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+  text-transform: capitalize;
+}
+.okcal .ymg {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  font-size: 9px;
+  text-align: center;
+}
+.okcal .ymg i {
+  font-style: normal;
+  padding: 2px 0;
+  border-radius: 4px;
+}
+.okcal .ymg i.out {
+  opacity: 0;
+}
+/* Our Baby only: a day with log entries but no plan gets a faint tint, so the year isn't one red block */
+.okcal .ymg i.log {
+  background: var(--oc-hover);
+}
+.okcal .ymg i.has {
+  background: var(--oc-red);
+  color: var(--oc-on-red);
+}
+
+/* ---- the Day/Week/Month/Year pill, in flow under the body (okie-detail.js DT:564-565, SH:116) */
+.okcal .dt-bar {
+  flex: none;
+  align-self: center;
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 5px;
+  border-radius: 9999px;
+  background: var(--oc-bar);
+}
+.okcal .dt-tab {
+  height: 40px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  flex: none;
+  color: var(--oc-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+.okcal .dt-tab.on {
+  background: var(--oc-tab-on);
+  color: var(--oc-tab-on-ink);
+}
+
+/* the card's hover rules only apply with a real mouse (okie-polish.js) */
+@media (hover: hover) and (pointer: fine) {
+  .okcal .cs:hover {
+    opacity: 0.9;
+  }
+  .okcal .ag-ev:hover {
+    background: var(--oc-hover);
+  }
+  .okcal .dt-tab:not(.on):hover {
+    color: var(--oc-text);
+  }
+}
+
+/* the card shortens every motion under reduced motion (okie-polish.js PO:40) */
+@media (prefers-reduced-motion: reduce) {
+  .okcal *,
+  .okcal *::after {
+    transition-duration: 0.14s !important;
+  }
+}
